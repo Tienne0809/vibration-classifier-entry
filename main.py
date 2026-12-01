@@ -65,9 +65,9 @@ def classify(t,v):
     if cy[b+1]>=base+E:b+=1;na+=1
     elif not dip and b+2<mc and cy[b+2]>=base+E:dip=True;b+=2;na+=1
     else:break
-   if b+1<mc and i>=1 and(na>=4 if dip else na>=2):
+   if b+1<mc and i>=1 and((na>=4 if dip else na>=2)or(na==1 and cy[i]>=base+.15 and any(cy[j]>=base+.08 for j in range(max(0,i-4),min(mc,i+5))if j!=i))):
     pr=M(cy[max(0,i-12):i]);po=M(cy[b+1:b+11]);ef=M(cy[i:b+1])-pr
-    if ef>=.1 and abs(po-pr)<=.45*ef+.03 and gates(C[i][2]):
+    if ef>=(.16 if na==1 else .1)and abs(po-pr)<=.45*ef+.03 and gates(C[i][2]):
      sc=ef*na
      if sk is None or sc>sk[0]:sk=(sc,(ct[i-1]+ct[i])/2 if i>0 else ct[0],i,b)
    i=b+1
@@ -81,10 +81,17 @@ def classify(t,v):
   dl=max(.035,1.8*sigr);thi=h+max(dl,.12*Cc);tlo=h+max(.3*dl,.04*Cc)
   for i in range(mc):
    if rm[i]<thi:continue
-   if any(rm[j]<tlo for j in range(i,mc)if ct[j]-ct[i]<=10):continue
+   if any(tlo>rm[j]>h-.25 for j in range(i,mc)if ct[j]-ct[i]<=10):continue
    if not any(cy[j]>=h+min(.12,.35*Cc)for j in range(i,mc)if ct[j]-ct[i]<=40):continue
    bk=i
    while bk>0 and rm[bk-1]>tlo:bk-=1
+   while 0<bk and rm[bk-1]<h-.25:
+    s=bk-1
+    while s>0 and rm[s-1]<h-.25:s-=1
+    if s>0 and rm[s-1]>tlo:
+     bk=s
+     while bk>0 and rm[bk-1]>tlo:bk-=1
+    else:break
    on=(ct[bk-1]+ct[bk])/2 if 0<bk<mc else ct[bk]
    j=i
    if j>bk and rm[j]>rm[bk] and ct[j]>ct[bk]:on=min(on,ct[bk]-(rm[bk]-h)*(ct[j]-ct[bk])/(rm[j]-rm[bk]))
