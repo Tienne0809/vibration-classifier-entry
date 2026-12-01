@@ -86,6 +86,9 @@ def classify(t,v):
    bk=i
    while bk>0 and rm[bk-1]>tlo:bk-=1
    on=(ct[bk-1]+ct[bk])/2 if 0<bk<mc else ct[bk]
+   j=i
+   if j>bk and rm[j]>rm[bk] and ct[j]>ct[bk]:on=min(on,ct[bk]-(rm[bk]-h)*(ct[j]-ct[bk])/(rm[j]-rm[bk]))
+   on=max(on,ct[bk]-4)
    return on,C[bk][2]
   return None
  stepok=False
