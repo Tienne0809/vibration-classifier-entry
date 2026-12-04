@@ -38,6 +38,8 @@ def classify(times, values):
     ct = [c[0] for c in C]
     cy = [c[1] for c in C]
     mc = len(C)
+    if mc < 3:
+        return "insufficient_data", None
     base = median(cy)
     dy = [median(cy[max(0, i - 1):i + 2]) for i in range(mc)]
 
