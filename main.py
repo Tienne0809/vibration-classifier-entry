@@ -6,26 +6,26 @@ from statistics import median
 def classify(times, values):
     y = [log10(x) for x in values]
     n = len(y)
-    s = sorted(y)
-    gap = 0.0
-    gi = 0
-    for i in range(n - 1):
-        d = s[i + 1] - s[i]
-        if d > gap:
-            gap, gi = d, i
+    ranked_vals = sorted(y)
+    jumps = [ranked_vals[k + 1] - ranked_vals[k] for k in range(len(ranked_vals) - 1)]
+    split_pos = max(range(len(jumps)), key=lambda k: jumps[k]) if jumps else 0
+    biggest_jump = jumps[split_pos] if jumps else 0.0
     active = list(range(n))
-    if gap >= 0.5:
-        th = (s[gi] + s[gi + 1]) / 2
-        lo = [i for i in range(n) if y[i] <= th]
-        hi = [i for i in range(n) if y[i] > th]
-        ok = (len(hi) >= 7 and len(lo) >= 6
-              and times[hi[-1]] - times[hi[0]] >= 14
-              and times[lo[-1]] - times[lo[0]] >= 10
-              and sum(1 for i in lo if times[i] > times[hi[0]]) <= len(lo) // 10)
-        if not ok and len(hi) >= 5:
-            active = hi
-    at = [times[i] for i in active]
-    ay = [y[i] for i in active]
+    if biggest_jump >= 0.5:
+        cut_level = (ranked_vals[split_pos] + ranked_vals[split_pos + 1]) / 2
+        low_side = [idx for idx, val in enumerate(y) if val <= cut_level]
+        high_side = [idx for idx, val in enumerate(y) if val > cut_level]
+        span_high = times[high_side[-1]] - times[high_side[0]]
+        span_low = times[low_side[-1]] - times[low_side[0]]
+        cross_count = sum(1 for idx in low_side if times[idx] > times[high_side[0]])
+        split_ok = (len(high_side) >= 7 and len(low_side) >= 6
+                    and span_high >= 14 and span_low >= 10
+                    and cross_count <= len(low_side) // 10)
+        if not split_ok and len(high_side) >= 5:
+            active = high_side
+    picked_times = [times[pos] for pos in active]
+    picked_vals = [y[pos] for pos in active]
+    at, ay = picked_times, picked_vals
     m = len(active)
     if m < 15 or at[-1] - at[0] < 14:
         return "insufficient_data", None
